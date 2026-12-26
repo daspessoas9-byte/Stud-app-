@@ -1,29 +1,384 @@
 
-
 <!DOCTYPE html>
-
 <html lang="pt-BR">
-
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>StudySpace</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./index-icySUBVG.css">
 
-  <meta charset="UTF-8">
+<style>
+/* Formulários responsivos para iPad */
+.app label:not(.upload-label){
+  display:flex;flex-direction:column;gap:8px;
+  align-items:stretch;min-width:0;width:100%;
+}
+.app label:not(.upload-label)>input:not([type=file]),
+.app label:not(.upload-label)>textarea,
+.app label:not(.upload-label)>select,
+.app label>.key-row{
+  width:100%;max-width:100%;min-width:0;
+  box-sizing:border-box;
+}
+.app .form-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;align-items:start;
+}
+.app .editor-form,.app .add-card-form{gap:17px}
+.app .ai-fieldset textarea{min-height:145px}
+.app .profile-editor{max-width:none;width:100%}
+.app .profile-photo-row{flex-wrap:wrap}
+.app .profile-editor textarea{min-height:100px}
+.app .settings-panel,.app .gemini-settings{margin-bottom:18px}
+.app .key-row input{min-width:0;flex:1}
+.app .timer-settings{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+.app .ai-type-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.app .ai-type{height:100%;min-height:95px}
+.app .filter-row label{max-width:none;flex:1}
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@media(max-width:980px){
+  .app .ai-type-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .app .flash-layout,.app .quiz-layout{
+    grid-template-columns:1fr;
+  }
+}
+@media(max-width:650px){
+  .app .form-grid,.app .timer-settings{
+    grid-template-columns:1fr;
+  }
+  .app input,.app select,.app textarea{
+    font-size:16px;
+  }
+}
 
-  <title>StudySpace</title>
+/* Controles de tela cheia */
+#study-focus-controls{
+  display:none;position:fixed;right:18px;bottom:18px;
+  z-index:1000;gap:8px;align-items:center;
+  padding:8px;border-radius:12px;
+  background:var(--focus-surface,#fffefa);
+  color:var(--focus-ink,#40392f);
+  border:1px solid var(--focus-line,#e3dbcf);
+  box-shadow:0 5px 18px #00000012;
+}
+#study-focus-controls button{
+  border:1px solid var(--focus-line,#e3dbcf);
+  border-radius:8px;padding:10px 13px;
+  min-height:42px;font:600 13px system-ui;
+  color:var(--focus-accent,#70583d);
+  background:var(--focus-surface,#fffefa);
+}
+#study-focus-controls button:disabled{
+  opacity:.45;
+}
+#study-focus-controls .focus-nav{
+  display:none;
+}
+#study-focus-controls .focus-nav span{
+  font:12px system-ui;
+}
 
-  <link rel="manifest" href="./manifest.webmanifest">
+body.study-focus #study-focus-controls{
+  right:12px;
+  bottom:max(12px,env(safe-area-inset-bottom));
+}
+body.study-focus[data-focus-page="quiz"]
+#study-focus-controls .focus-nav{
+  display:flex;align-items:center;gap:6px;
+}
+body.study-focus .app .sidebar,
+body.study-focus .app .topbar,
+body.study-focus .app .scrim{
+  display:none!important;
+}
+body.study-focus .app .main-area{
+  margin-left:0!important;
+}
+body.study-focus .app .page-content{
+  max-width:1100px;width:100%;margin:auto;
+  padding:25px 25px 110px!important;
+}
 
-  <link rel="stylesheet" href="./index-icySUBVG.css">
+body.study-focus .app .tool-heading .primary-btn,
+body.study-focus .app .filter-row,
+body.study-focus .app .flash-layout>.add-card-form,
+body.study-focus .app .saved-list,
+body.study-focus .app .flash-column .item-actions,
+body.study-focus .app .timer-settings{
+  display:none!important;
+}
 
-  <script type="module" src="./index-BHwzCBG5.js"></script>
+/* Flashcards */
+body.study-focus .app .flash-layout{
+  display:block;
+}
+body.study-focus .app .flash-card{
+  width:100%;min-height:55vh;
+  padding:30px;border-radius:18px;
+}
+body.study-focus .app .flash-card strong{
+  font-size:clamp(27px,5vw,55px);
+  max-width:100%;overflow-wrap:anywhere;
+}
+body.study-focus .app .flash-image{
+  max-width:100%;max-height:30vh;
+  object-fit:contain;
+}
+body.study-focus .app .flash-controls button{
+  min-height:44px;
+}
 
+/* Quiz */
+body.study-focus .app .quiz-panel{
+  padding:clamp(17px,3vw,32px);
+}
+body.study-focus .app .quiz-question h3{
+  font-size:clamp(21px,3vw,32px);
+  line-height:1.4;
+}
+body.study-focus .app .quiz-option{
+  min-height:55px;
+  font-size:17px;
+  text-align:left;
+}
+body.study-focus .app .quiz-question.focus-hidden{
+  display:none!important;
+}
+
+/* Pomodoro */
+body.study-focus .app .timer-card{
+  min-height:calc(100vh - 200px);
+  background:transparent;
+  border:0;box-shadow:none;
+  max-width:none;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+body.study-focus .app .timer-ring{
+  width:min(72vw,45vh,440px);
+  height:min(72vw,45vh,440px);
+}
+body.study-focus .app .timer-ring span{
+  font-size:clamp(50px,10vw,100px);
+}
+body.study-focus .app .timer-controls button{
+  min-height:46px;
+}
+
+@media(max-width:650px){
+  body.study-focus .app .page-content{
+    padding:18px 14px 120px!important;
+  }
+  #study-focus-controls{
+    max-width:calc(100vw - 24px);
+    flex-wrap:wrap;
+  }
+  #study-focus-controls button{
+    padding:8px;font-size:12px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <div id="root"></div>
+<div id="root"></div>
+
+<div id="study-focus-controls">
+  <button id="focus-toggle" type="button">
+    ⛶ Tela cheia
+  </button>
+  <div class="focus-nav">
+    <button id="focus-prev" type="button">
+      ‹ Anterior
+    </button>
+    <span id="focus-count"></span>
+    <button id="focus-next" type="button">
+      Próxima ›
+    </button>
+  </div>
+</div>
+
+<script type="module" src="./index-BHwzCBG5.js"></script>
+
+<script>
+(()=>{
+  const root=document.getElementById('root');
+  const controls=document.getElementById('study-focus-controls');
+  const toggle=document.getElementById('focus-toggle');
+  const prev=document.getElementById('focus-prev');
+  const next=document.getElementById('focus-next');
+  const count=document.getElementById('focus-count');
+
+  let active=false;
+  let page='';
+  let question=0;
+  let queued=false;
+  let native=false;
+
+  function currentPage(){
+    if(root.querySelector('.flash-column .flash-card')){
+      return 'flashcards';
+    }
+    if(root.querySelector('.quiz-panel .quiz-question')){
+      return 'quiz';
+    }
+    if(root.querySelector('.timer-card')){
+      return 'timer';
+    }
+    return '';
+  }
+
+  function updateQuestions(){
+    const questions=[
+      ...root.querySelectorAll('.quiz-panel .quiz-question')
+    ];
+
+    question=Math.max(
+      0,Math.min(question,questions.length-1)
+    );
+
+    questions.forEach((el,i)=>{
+      el.classList.toggle(
+        'focus-hidden',
+        active&&page==='quiz'&&i!==question
+      );
+    });
+
+    count.textContent=questions.length
+      ?(question+1)+' / '+questions.length
+      :'';
+
+    prev.disabled=question===0;
+    next.disabled=question>=questions.length-1;
+  }
+
+  function closeFullscreen(){
+    if(document.fullscreenElement&&document.exitFullscreen){
+      document.exitFullscreen().catch(()=>{});
+    }
+  }
+
+  function setFocus(value){
+    active=value;
+
+    document.body.classList.toggle(
+      'study-focus',active
+    );
+
+    document.body.dataset.focusPage=active?page:'';
+
+    toggle.textContent=active
+      ?'✕ Sair da tela cheia'
+      :'⛶ Tela cheia';
+
+    if(active){
+      question=0;
+
+      if(document.documentElement.requestFullscreen){
+        try{
+          Promise.resolve(
+            document.documentElement.requestFullscreen()
+          ).catch(()=>{});
+        }catch{}
+      }
+    }else{
+      closeFullscreen();
+    }
+
+    updateQuestions();
+    window.scrollTo(0,0);
+  }
+
+  function sync(){
+    queued=false;
+
+    const app=root.querySelector('.app');
+
+    if(!app||app.querySelector('[data-focus-toggle]')){
+      if(active)setFocus(false);
+      controls.style.display='none';
+      return;
+    }
+
+    const found=currentPage();
+
+    if(found!==page&&active)setFocus(false);
+    if(found!==page)question=0;
+
+    page=found;
+    controls.style.display=page?'flex':'none';
+
+    const style=getComputedStyle(app);
+
+    [
+      ['--focus-surface','--surface'],
+      ['--focus-ink','--ink'],
+      ['--focus-line','--line'],
+      ['--focus-accent','--accent-dark']
+    ].forEach(([a,b])=>{
+      controls.style.setProperty(
+        a,style.getPropertyValue(b)
+      );
+    });
+
+    updateQuestions();
+  }
+
+  toggle.onclick=()=>{
+    setFocus(!active);
+  };
+
+  prev.onclick=()=>{
+    question--;
+    updateQuestions();
+    window.scrollTo(0,0);
+  };
+
+  next.onclick=()=>{
+    question++;
+    updateQuestions();
+    window.scrollTo(0,0);
+  };
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&active){
+      setFocus(false);
+    }
+  });
+
+  document.addEventListener('fullscreenchange',()=>{
+    if(document.fullscreenElement){
+      native=true;
+    }else if(native){
+      native=false;
+      if(active)setFocus(false);
+    }
+  });
+
+  new MutationObserver(()=>{
+    if(!queued){
+      queued=true;
+      requestAnimationFrame(sync);
+    }
+  }).observe(root,{
+    subtree:true,
+    childList:true
+  });
+
+  sync();
+})();
+</script>
 
 </body>
-
 </html>
